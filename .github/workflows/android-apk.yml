@@ -1,0 +1,45 @@
+name: Build Badminton Smash APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir -p game
+          unzip -o Badminton-Smash-3D-Godot-Project.zip -d source
+          cp -r source/Badminton-Smash-3D/. game/
+
+      - name: Create Android export preset
+        run: |
+          cat > game/export_presets.cfg <<'EOF'
+          [preset.0]
+          name="Android"
+          platform="Android"
+          runnable=true
+          export_filter="all_resources"
+          export_path="build/BadmintonSmash-debug.apk"
+
+          [preset.0.options]
+          package/unique_name="com.badmintonsmash.game"
+          package/name="Badminton Smash 3D"
+          version/code=1
+          version/name="0.1.0"
+          screen/portrait=false
+          EOF
+
+      - name: Export APK
+        uses: firebelley/godot-export@v6
+        with:
+          godot_executable_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          godot_export_templates_download_url: https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          relative_project_path: game/
+          export_debug: true
+          archive_output: true
